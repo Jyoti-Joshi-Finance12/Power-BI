@@ -1,178 +1,61 @@
-# NYC Short-Let Market Positioning: $12M Capital Allocation (Power BI)
+# NYC Short-Let Market Positioning | $12M Capital Allocation
 
-![Power BI](https://img.shields.io/badge/Power_BI-Desktop_%26_Service-F2C811?style=for-the-badge&logo=powerbi&logoColor=black)
-![DAX](https://img.shields.io/badge/DAX-Custom_Measures-0078D4?style=for-the-badge)
-![Domain](https://img.shields.io/badge/Domain-Real_Estate_%26_Capital_Allocation-1E293B?style=for-the-badge)
-![Dataset](https://img.shields.io/badge/Dataset-41,046_Clean_Listings-10B981?style=for-the-badge)
+### Power BI | DAX | Power Query | Real Estate Analytics
 
----
+## Project Overview
+An interactive Power BI project designed to analyse New York City's short-term rental market and identify potential investment opportunities under a hypothetical **$12 million capital allocation mandate**.
 
-## 1. Executive Summary & Business Problem
+The project evaluates pricing trends, listing density, borough-wise supply distribution, and neighbourhood competitiveness to identify attractive market segments.
 
-* **Client:** Meridian Lane Capital *(Hypothetical Institutional Real Estate Buyer)*
-* **Capital Mandate:** **$12,000,000 ($12M)** residential acquisition deployment across New York City.
-* **Core Business Question:** *Where should Meridian Lane Capital deploy $12M in NYC’s short-let residential market to capture high nightly rates without entering oversaturated, hyper-competitive neighbourhoods?*
-* **Final Analytical Output:** A two-page interactive Power BI executive dashboard evaluating **41,046 cleaned residential listings across 223 NYC neighbourhoods**, isolating **55 low-density, above-median "Sweet Spot" acquisition pockets** while strictly enforcing supply-side data governance boundaries.
+## Dataset
+- **Raw Records:** 41,503
+- **Cleaned Listings:** 41,046
+- **Neighbourhoods:** 223
+- **Boroughs:** 5
+- **Data Cleaning:** Excluded hotel-room listings and extreme price outliers.
 
----
+## Key Analysis
+- Neighbourhood-level pricing and supply analysis.
+- Borough-wise market concentration.
+- Property capacity and nightly pricing comparison.
+- Competitive positioning using median benchmarks.
+- Identification and ranking of potential acquisition locations.
 
-## 2. End-to-End Methodology & Analytical Pipeline
+## Key Findings
+- Identified **55 Sweet Spot neighbourhoods**.
+- 52 opportunities located outside Manhattan.
+- Median nightly price for properties accommodating 5+ guests: **$261**, compared with $97 for 1–2 guests.
+- Manhattan and Brooklyn dominate market supply.
+- Shortlisted neighbourhoods represent 1.69% of total listing supply.
 
-### Step 1: Data Cleaning & ETL Funnel (Power Query / Data Preparation)
-To prevent commercial hospitality inventory and ultra-luxury outliers from distorting residential capital allocation decisions, a strict three-stage cleaning funnel was executed:
+## Dashboard Highlights
 
-| Stage | Record Count | Action Taken | Rationale |
-| :--- | :---: | :--- | :--- |
-| **Raw Dataset** | `41,503` | Initial NYC Airbnb / short-let ingestion | Full baseline snapshot across 5 NYC boroughs |
-| **Filter 1: Room Type** | `-158` | Excluded commercial `Hotel room` listings | Capital mandate targets residential assets (`Entire home/apt`, `Private room`, `Shared room`) |
-| **Filter 2: Price Outliers** | `-299` | Excluded/capped extreme rates (`> $2,000/night`) | Eliminates ultra-luxury anomalies that skew market benchmarks |
-| **Clean Analytical Base** | **`41,046`** | **Final verified residential dataset** | **98.9% retention across 223 distinct NYC neighbourhoods** |
+**Page 1 – Market Positioning**
+- Executive KPI dashboard.
+- Interactive borough and room-type filters.
+- Pricing vs. supply scatter plot.
+- Property capacity analysis.
+- Borough-wise supply treemap.
 
----
+**Page 2 – Investment Strategy**
+- Evaluation of four investment assumptions.
+- Ranked neighbourhood acquisition shortlist.
+- Sweet Spot segmentation.
+- Data governance and analytical limitations.
 
-### Step 2: Analytical Grain & Benchmark Design
-* **Analytical Grain:** Evaluated at the **Neighbourhood level (`223` distinct neighbourhoods)** nested within **5 NYC Boroughs** (`Manhattan`, `Brooklyn`, `Queens`, `Bronx`, `Staten Island`).
-* **Why Medians Over Averages:** Short-let pricing is heavily right-skewed. Using `MEDIAN` instead of `AVERAGE` ensures typical asset performance drives acquisition decisions:
-  * **Citywide Overall Median Price:** **`$130` / night**
-  * **Neighbourhood-Level Benchmark Cut-Off:** **`$105` / night** (median of neighbourhood median prices)
-  * **Neighbourhood-Level Supply Density Cut-Off:** **`42.00` listings** (median listing count per neighbourhood)
+## Tools & Technologies
+- Microsoft Power BI
+- Power Query (ETL & Data Cleaning)
+- DAX (Data Analysis Expressions)
+- Data Modelling & Visualisation
+- Excel / CSV Dataset
 
----
-
-### Step 3: Data Modeling & Custom DAX Measures
-All KPI cards, dynamic quadrant thresholds, and ranking tables were engineered using explicit DAX measures on the cleaned `Airbnb_NYC_Listings` table:
-
-#### Core Volume & Pricing Measures
-```dax
-Total Listings = 
-COUNTROWS('Airbnb_NYC_Listings')
-```
-
-```dax
-Neighbourhoods Covered = 
-DISTINCTCOUNT('Airbnb_NYC_Listings'[neighbourhood])
-```
-
-```dax
-Overall Median Price = 
-MEDIAN('Airbnb_NYC_Listings'[price])
-```
-
-```dax
-Supply Share % = 
-DIVIDE(
-    [Total Listings],
-    CALCULATE([Total Listings], ALL('Airbnb_NYC_Listings')),
-    0
-)
-```
-
-#### Neighbourhood Quadrant Benchmark Measures (`SUMMARIZE` + `MEDIANX`)
-```dax
-Area Median Price = 
-MEDIANX(
-    VALUES('Airbnb_NYC_Listings'[neighbourhood]),
-    [Overall Median Price]
-)
-```
-
-```dax
-Area Median Listings = 
-MEDIANX(
-    VALUES('Airbnb_NYC_Listings'[neighbourhood]),
-    [Total Listings]
-)
-```
-
-#### "Sweet Spot" Quadrant Isolation (`<= 42 Listings` & `> $105 Median Price`)
-```dax
-Sweet Spot Neighbourhoods = 
-COUNTROWS(
-    FILTER(
-        VALUES('Airbnb_NYC_Listings'[neighbourhood]),
-        [Total Listings] <= [Area Median Listings] &&
-        [Overall Median Price] > [Area Median Price]
-    )
-)
-```
-
----
-
-## 4. Dashboard Architecture & Visual Breakdown
-
-### Page 1: Executive Market Positioning Dashboard
-Designed for rapid top-down market sizing, interactive slicing, and competitive quadrant discovery:
-1. **Top KPI Scorecard Ribbon (6 Cards):**
-   * **Total Listings:** `41.05K` (`41,046`)
-   * **Neighbourhoods Covered:** `223`
-   * **Overall Median Price:** `$130`
-   * **Area Median Price:** `$105`
-   * **Area Median Listings:** `42.00`
-   * **Sweet Spot Neighbourhoods:** `55`
-2. **Interactive Slicers:**
-   * **Room Type:** `Entire home/apt`, `Private room`, `Shared room`
-   * **Borough:** `Bronx`, `Brooklyn`, `Manhattan`, `Queens`, `Staten Island`
-3. **Competitive Positioning Scatter Plot (`Total Listings` vs. `Overall Median Price` by Neighbourhood):**
-   * Plots all `223` neighbourhoods color-coded by Borough with dynamic reference lines at `X = 42` listings and `Y = $105` median price, plus interactive zoom sliders to inspect dense low-supply clusters.
-   * Isolates the **Top-Left Quadrant (55 Sweet Spot Neighbourhoods)** where pricing power exceeds the `$105` benchmark while active competition remains at or below `42` listings.
-4. **Clustered Column Chart (`Overall Median Price` by Borough & Property Capacity Tier):**
-   * Compares pricing across 4 guest capacity tiers (`1–2`, `3–4`, `5–6`, `6+` guests) within each borough, proving consistent multi-bedroom rate expansion (e.g., Manhattan scaling from `$135` for 1–2 guests up to `$595` for 6+ guests; Brooklyn scaling from `$83` to `$313.50`).
-5. **Borough Supply Treemap:**
-   * Visualizes macro supply concentration: **Manhattan (`16.90K` listings)** and **Brooklyn (`15.66K` listings)** dominate citywide inventory, followed by **Queens (`6.50K`)**, **Bronx (`1.59K`)**, and **Staten Island**.
-
----
-
-### Page 2: Strategy, Target Ranking & Data Governance
-Designed to stress-test stakeholder beliefs, prioritize acquisition targets, and enforce analytical guardrails:
-1. **Client's 4 Stated Beliefs Scorecard:**
-   * **Belief 1 — Manhattan (*"Obvious but crowded"*): `Confirmed`**
-     * Commands a `$175` median nightly rate and `41.2%` of total supply (`16,900` listings), leaving only `3` low-density Sweet Spot pockets.
-   * **Belief 2 — Larger Properties (*"Better asset class"*): `Confirmed`**
-     * Properties accommodating `5+` guests achieve a **`$261` median nightly rate** vs. **`$97`** for `1–2` guest units (**`2.7x` rate premium**) while accounting for just `13.8%` of active supply.
-   * **Belief 3 — Outer Boroughs (*"Where the growth is"*): `Reframed`**
-     * **`52` of the `55` Sweet Spot pockets** sit outside Manhattan, proving outer-borough potential—but requiring neighbourhood-level selection rather than blanket borough buying.
-   * **Belief 4 — Brooklyn Concentration (*"Probably fine"*): `Nuanced / Corrected`**
-     * Brooklyn holds `38.1%` of citywide supply (`15,660` listings) heavily concentrated in saturated hubs (Williamsburg, Bedford-Stuyvesant), making hyper-local targeting essential (`Navy Yard`, `DUMBO`, `Bergen Beach`, `Columbia St`, `Vinegar Hill`).
-2. **Ranked "Sweet Spot" Acquisition Target Table (`55` Neighbourhoods | `694` Combined Listings | `$140` Combined Median Price | `1.69%` Total Supply Share):**
-   * Sorted descending by **Overall Median Price** to highlight top rate-to-scarcity targets:
-     * **Fort Wadsworth (Staten Island):** `1` listing | `$650.00` median price
-     * **Hollis Hills (Queens):** `1` listing | `$484.00` median price
-     * **Willowbrook (Staten Island):** `1` listing | `$329.00` median price
-     * **Neponsit (Queens):** `2` listings | `$293.50` median price
-     * **Navy Yard (Brooklyn):** `9` listings | `$265.00` median price
-     * **Todt Hill (Staten Island):** `6` listings | `$250.00` median price
-     * **DUMBO (Brooklyn):** `25` listings | `$240.00` median price
-     * **Bergen Beach (Brooklyn):** `20` listings | `$228.50` median price
-     * **NoHo (Manhattan):** `35` listings | `$225.00` median price
-     * **Belle Harbor (Queens):** `8` listings | `$214.00` median price
-3. **Data Scope & Governance Boundaries Panel:**
-   * Explicitly documents the cleaning funnel (`41,503 → 41,046`), analytical grain (`223` neighbourhoods), median methodology (`$130` / `$105`), and the **Supply-Side Dead-End Boundary**.
-
----
-
-## 5. Data Governance & Analytical Integrity
-
-A core pillar of this project is **decision hygiene**—preventing stakeholders from extrapolating unsupported financial returns from supply-only data:
-* **Supply-Side Dead-End Boundary:** The underlying dataset captures **active listing inventory, property attributes, and asking nightly prices** only. It does **not** contain verified booking calendars, seasonal occupancy rates, gross rental revenue, operating expenses, or cap rates.
-* **Excluded Claims:** All **occupancy, net yield, cash-on-cash return, and ROI projections** are deliberately excluded from the dashboard.
-* **Next-Stage Due Diligence Recommendation:** Before deploying the `$12M` mandate into shortlisted Sweet Spot neighbourhoods (`Navy Yard`, `DUMBO`, `NoHo`, `Bergen Beach`, `Civic Center`), Meridian Lane Capital must layer **demand-side booking telemetry** (AirDNA / municipal short-term rental registry compliance checks under NYC Local Law 18) onto these `55` supply-screened targets.
-
----
-
-## 6. Repository & Portfolio Structure
-
+## Repository Structure
 ```text
 NYC-Short-Let-Market-Positioning-PowerBI/
-├── NYC_Short_Let_Market_Positioning.pbix   # Complete Power BI Desktop workbook (Data Model, DAX & Visuals)
-├── NYC_Short_Let_Market_Positioning.pdf    # 2-Page Static Executive Report Export
-├── Page_1_Market_Positioning.png           # High-resolution screenshot of Page 1
-├── Page_2_Strategy_Governance.png          # High-resolution screenshot of Page 2
-└── README.md                               # Full technical & business documentation
-```
-
----
-
-## 7. Tools & Skills Demonstrated
-* **Business Intelligence & Visualization:** Microsoft Power BI Desktop & Power BI Service
-* **Data Modeling & Querying:** Power Query (ETL cleaning pipeline), DAX (`CALCULATE`, `MEDIAN`, `MEDIANX`, `DISTINCTCOUNT`, `DIVIDE`, `FILTER`, `VALUES`, `ALL`)
-* **Strategic Analytics:** Quadrant Segmentation, Outlier Mitigation, Stakeholder Assumption Testing, Data Governance & Scope Boundary Design
+│
+├── NYC_Short_Let_Market_Positioning.pbix
+├── NYC_Short_Let_Market_Positioning.pdf
+├── Page_1_Market_Positioning.png
+├── Page_2_Strategy_Governance.png
+└── README.md
